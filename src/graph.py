@@ -22,7 +22,14 @@ class Graph(pg.PlotWidget):
         # noinspection unresolved-references
         self.scene().sigMouseClicked.connect(self.click)
 
-    def plot_graph(self, text: str, soldiers: list[tuple], obstacles: list[tuple], active: None | int) -> None:
+    def plot_graph(
+        self,
+        text: str,
+        soldiers: list[tuple],
+        obstacles: list[tuple],
+        active: None | int,
+        function_points: list[tuple[float, float]] | None = None
+    ) -> None:
         """
         tries to update the graph
         :param text: function text
@@ -66,14 +73,19 @@ class Graph(pg.PlotWidget):
 
             # generate x & y arrays
             xs: np.ndarray = np.linspace(-25, 25, Config.precision)
-            ys: np.ndarray = np.asarray(f(xs), dtype=float)
+            ys: np.ndarray = np.broadcast_to(np.asarray(f(xs), dtype=float), xs.shape).copy()
 
             # move function so it passes through the active soldier
             if active is not None and 0 <= active < len(soldiers):
                 soldier_x, soldier_y = soldiers[active]
-                function_y = float(f(soldier_x))
-                offset = soldier_y - function_y
-                ys += offset
+                conflicts_with_point = any(
+                    point_x == soldier_x and point_y != soldier_y
+                    for point_x, point_y in function_points or []
+                )
+                if not conflicts_with_point:
+                    function_y = float(f(soldier_x))
+                    offset = soldier_y - function_y
+                    ys += offset
 
             # update graph
             self.plot(
@@ -81,6 +93,17 @@ class Graph(pg.PlotWidget):
                 ys,
                 pen=pg.mkPen(color=Config.function_color, width=Config.function_width)
             )
+
+            if function_points:
+                self.plot(
+                    [point[0] for point in function_points],
+                    [point[1] for point in function_points],
+                    pen=None,
+                    symbol="o",
+                    symbolSize=8,
+                    symbolBrush=Config.function_color,
+                    symbolPen=pg.mkPen(Config.graph_color, width=1)
+                )
 
         except (SyntaxError, TypeError, NameError, RuntimeWarning) as e:
             print(e)

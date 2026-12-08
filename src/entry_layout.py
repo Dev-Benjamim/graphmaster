@@ -1,7 +1,8 @@
 from PySide6.QtWidgets import (
     QLineEdit,
     QHBoxLayout,
-    QPushButton
+    QPushButton,
+    QLabel
 )
 
 
@@ -14,6 +15,7 @@ class EntryLayout(QHBoxLayout):
         :param button_slot: function that will be called when button is pressed
         """
         super().__init__()
+        self.addWidget(QLabel("y = "))
         self.input: QLineEdit = QLineEdit(placeholderText="Enter function", text="sin(x)")
         self.input.textChanged.connect(input_slot)
         self.addWidget(self.input)
