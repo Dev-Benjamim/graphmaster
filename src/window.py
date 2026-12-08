@@ -116,7 +116,7 @@ class Window(QMainWindow):
             for point_x, point_y in points_by_x.items()
         ]
         expression = sp.interpolate(points, x).expand()
-        self.entry.input.setText(str(expression))
+        self.entry.input.setText(str(expression).replace("**", "^"))
 
     def set_mode(self, mode: str) -> None:
         self.footer.mode = mode
