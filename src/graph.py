@@ -17,7 +17,7 @@ class Graph(pg.PlotWidget):
         self.setBackground(Config.graph_color)
         self.setMouseEnabled(x=False, y=False)
         self.getViewBox().menu.clear()
-        self.setFixedSize(QSize(800, 600))
+        self.setFixedSize(QSize(770, 450))
         self.setAspectLocked(True)
         # noinspection unresolved-references
         self.scene().sigMouseClicked.connect(self.click)

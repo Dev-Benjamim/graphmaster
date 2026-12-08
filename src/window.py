@@ -26,19 +26,16 @@ class Window(QMainWindow):
         self.obstacles: ListLayout = ListLayout("obstacle", ObstacleDialog(self), self.plot_graph)
         self.function_points: list[tuple[float, float]] = []
 
-        upper_layout: QHBoxLayout = QHBoxLayout()
+        lower_layout: QHBoxLayout = QHBoxLayout()
         self.graph: Graph = Graph()
 
-        upper_layout.addWidget(self.graph)
-        upper_layout.addLayout(Buttons([lambda: self.set_mode("soldier"), lambda: self.set_mode("obstacle"), lambda: self.set_mode("function")],
+        lower_layout.addWidget(self.graph)
+        lower_layout.addLayout(Buttons([lambda: self.set_mode("soldier"), lambda: self.set_mode("obstacle"), lambda: self.set_mode("function")],
                                        ["mode soldier", "mode obstacle", "mode function"]))
 
-        self.entry: EntryLayout = EntryLayout(self.plot_graph, self.update_active)
+        self.entry: EntryLayout = EntryLayout(self.plot_graph, self.update_active, self.clear_points)
 
         self.graph.clicked_signal.connect(self.add_thing)
-
-        main_layout.addLayout(upper_layout)
-        main_layout.addLayout(self.entry)
 
         lists_layout: QHBoxLayout = QHBoxLayout()
 
@@ -46,6 +43,8 @@ class Window(QMainWindow):
         lists_layout.addLayout(self.obstacles)
 
         main_layout.addLayout(lists_layout)
+        main_layout.addLayout(self.entry)
+        main_layout.addLayout(lower_layout)
 
         self.footer = Footer("soldier")
         main_layout.addWidget(self.footer)
@@ -57,6 +56,9 @@ class Window(QMainWindow):
         self.setCentralWidget(main_container)
 
         self.plot_graph()
+
+    def clear_points(self) -> None:
+        self.function_points = []
 
     def plot_graph(self) -> None:
         """updates the graph"""
